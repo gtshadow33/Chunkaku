@@ -1,0 +1,384 @@
+
+package com.gtshadow.chunkkeeper.managers;
+
+import com.gtshadow.chunkkeeper.config.ChunkKeeperConfig;
+import com.gtshadow.chunkkeeper.models.Player;
+import com.gtshadow.chunkkeeper.storage.PlayerStorage;
+import com.mojang.logging.LogUtils;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+
+import org.slf4j.Logger;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Queue;
+import java.util.Set;
+
+public final class ChunkQueueManager {
+
+    private static final Logger LOGGER = LogUtils.getLogger();
+
+    // Cola FIFO de trabajos pendientes
+    private static final Queue<ChunkTask> COLA = new ArrayDeque<>();
+
+    // Chunks pendientes, en proceso o ya completados
+    private static final Set<ChunkKey> REGISTRADOS = new HashSet<>();
+
+    // Chunks que actualmente están procesándose
+    private static final Set<ChunkKey> EN_PROCESO = new HashSet<>();
+
+    // Estadísticas de la sesión
+    private static int totalEncolados = 0;
+    private static int completados = 0;
+    private static int errores = 0;
+    private static int omitidos = 0;
+
+    // Control de estadísticas periódicas
+    private static int ultimoCompletados = 0;
+    private static int ultimoTickEstadisticas = 0;
+
+    private ChunkQueueManager() {}
+
+    // =====================================================
+    // TICK PRINCIPAL
+    // =====================================================
+
+    public static void tick(MinecraftServer server) {
+
+        if (server == null || !ChunkManager.estaGenerando()) {
+            return;
+        }
+
+        // Cada 5 segundos actualizamos las posiciones
+        if (server.getTickCount() % 100 == 0) {
+            actualizarCola(server);
+            mostrarEstadisticas(server);
+        }
+
+        procesarCola(server);
+    }
+
+    // =====================================================
+    // ACTUALIZAR COLA
+    // =====================================================
+
+    private static void actualizarCola(MinecraftServer server) {
+
+        int antes = totalEncolados;
+
+        // Posiciones de jugadores conectados
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            encolar(player.serverLevel(), player.chunkPosition());
+        }
+
+        // Posiciones guardadas
+        for (Player guardado : PlayerStorage.cargarVigentes(server)) {
+
+            ServerLevel level = server.getLevel(ResourceKey.create(
+                    Registries.DIMENSION,
+                    ResourceLocation.parse(guardado.dimension())
+            ));
+
+            if (level != null) {
+                encolar(
+                        level,
+                        new ChunkPos(
+                                guardado.x() >> 4,
+                                guardado.z() >> 4
+                        )
+                );
+            }
+        }
+
+        int nuevos = totalEncolados - antes;
+
+        if (nuevos > 0) {
+            LOGGER.info(
+                    "[ChunkKeeper][QUEUE] Añadidos: {} | Pendientes: {}",
+                    nuevos,
+                    COLA.size()
+            );
+        }
+    }
+    /* version anigua cuadriculada */
+    private static void encolar(ServerLevel level, ChunkPos centro) {
+
+        int radio = ChunkKeeperConfig.RADIO_CHUNKS.get();
+
+        for (int x = -radio; x <= radio; x++) {
+            for (int z = -radio; z <= radio; z++) {
+                /*  Para un circulo
+                if (x * x + z * z > radio * radio) {
+                        continue;
+                }
+                        */
+
+                int chunkX = centro.x + x;
+                int chunkZ = centro.z + z;
+
+                if (level.getChunkSource().hasChunk(chunkX, chunkZ)) {
+                    continue;
+                }
+
+                ChunkKey key = new ChunkKey(
+                        level.dimension(),
+                        ChunkPos.asLong(chunkX, chunkZ)
+                );
+
+                if (REGISTRADOS.add(key)) {
+
+                    COLA.add(new ChunkTask(
+                            level.dimension(),
+                            chunkX,
+                            chunkZ,
+                            key
+                    ));
+
+                    totalEncolados++;
+                }
+            }
+        }
+    }
+
+    
+
+    // =====================================================
+    // PROCESAR COLA
+    // =====================================================
+
+    private static void procesarCola(MinecraftServer server) {
+
+        int limite = ChunkKeeperConfig.CHUNKS_POR_TICK.get();
+
+        for (int i = 0; i < limite && !COLA.isEmpty(); i++) {
+
+            ChunkTask tarea = COLA.poll();
+
+            if (tarea == null) {
+                continue;
+            }
+
+            ServerLevel level = server.getLevel(tarea.dimension());
+
+            if (level == null || level.getChunkSource().hasChunk(
+                    tarea.x(),
+                    tarea.z()
+            )) {
+
+                REGISTRADOS.remove(tarea.key());
+                omitidos++;
+                continue;
+            }
+
+            EN_PROCESO.add(tarea.key());
+
+            LOGGER.debug(
+                    "[ChunkKeeper][WORKER] Solicitando: {}, {}",
+                    tarea.x(),
+                    tarea.z()
+            );
+
+            try {
+
+                level.getChunkSource()
+                        .getChunkFuture(
+                                tarea.x(),
+                                tarea.z(),
+                                ChunkStatus.FULL,
+                                true
+                        )
+                        .whenComplete((resultado, error) ->
+
+                                server.execute(() -> {
+
+                                    EN_PROCESO.remove(tarea.key());
+
+                                    if (error != null) {
+
+                                        REGISTRADOS.remove(tarea.key());
+                                        errores++;
+
+                                        LOGGER.error(
+                                                "[ChunkKeeper][ERROR] Fallo en chunk {}, {}",
+                                                tarea.x(),
+                                                tarea.z(),
+                                                error
+                                        );
+
+                                        return;
+                                    }
+
+                                    if (resultado == null || !resultado.isSuccess()) {
+
+                                        REGISTRADOS.remove(tarea.key());
+                                        errores++;
+
+                                        LOGGER.warn(
+                                                "[ChunkKeeper][ERROR] No se pudo completar {}, {}: {}",
+                                                tarea.x(),
+                                                tarea.z(),
+                                                resultado
+                                        );
+
+                                        return;
+                                    }
+
+                                    completados++;
+
+                                    LOGGER.debug(
+                                            "[ChunkKeeper][WORKER] Completado: {}, {}",
+                                            tarea.x(),
+                                            tarea.z()
+                                    );
+                                })
+                        );
+
+            } catch (Exception e) {
+
+                EN_PROCESO.remove(tarea.key());
+                REGISTRADOS.remove(tarea.key());
+                errores++;
+
+                LOGGER.error(
+                        "[ChunkKeeper][ERROR] No se pudo solicitar {}, {}",
+                        tarea.x(),
+                        tarea.z(),
+                        e
+                );
+            }
+        }
+    }
+
+    // =====================================================
+    // ESTADÍSTICAS
+    // =====================================================
+
+    private static void mostrarEstadisticas(MinecraftServer server) {
+
+        int tickActual = server.getTickCount();
+
+        int pendientes = COLA.size();
+        int procesando = EN_PROCESO.size();
+
+        int resueltos = completados + omitidos;
+
+        double progreso = totalEncolados == 0
+                ? 0
+                : (resueltos * 100.0) / totalEncolados;
+
+        int diferencia = completados - ultimoCompletados;
+
+        double segundos = (tickActual - ultimoTickEstadisticas) / 20.0;
+
+        double velocidad = segundos <= 0
+                ? 0
+                : diferencia / segundos;
+
+        LOGGER.info("========== CHUNKKEEPER DEBUG ==========");
+
+        LOGGER.info(
+                "[STATS] Progreso: {} / {} ({}%)",
+                resueltos,
+                totalEncolados,
+                String.format("%.2f", progreso)
+        );
+
+        LOGGER.info(
+                "[STATS] Pendientes: {} | En proceso: {}",
+                pendientes,
+                procesando
+        );
+
+        LOGGER.info(
+                "[STATS] Completados: {} | Omitidos: {} | Errores: {}",
+                completados,
+                omitidos,
+                errores
+        );
+
+        LOGGER.info(
+                "[STATS] Velocidad: {} chunks/s",
+                String.format("%.2f", velocidad)
+        );
+
+        LOGGER.info(
+                "[STATS] Jugadores conectados: {}",
+                server.getPlayerList().getPlayers().size()
+        );
+
+        LOGGER.info("=======================================");
+
+        ultimoCompletados = completados;
+        ultimoTickEstadisticas = tickActual;
+    }
+
+    // =====================================================
+    // LIMPIEZA
+    // =====================================================
+
+    public static void limpiar() {
+
+        COLA.clear();
+        REGISTRADOS.clear();
+        EN_PROCESO.clear();
+
+        totalEncolados = 0;
+        completados = 0;
+        errores = 0;
+        omitidos = 0;
+
+        ultimoCompletados = 0;
+        ultimoTickEstadisticas = 0;
+
+        LOGGER.info("[ChunkKeeper][INFO] Estadísticas y cola reiniciadas.");
+    }
+
+    // =====================================================
+    // CONSULTAS
+    // =====================================================
+
+    public static int trabajosPendientes() {
+        return COLA.size();
+    }
+
+    public static int trabajosRegistrados() {
+        return REGISTRADOS.size();
+    }
+
+    public static int trabajosEnProceso() {
+        return EN_PROCESO.size();
+    }
+
+    public static int trabajosCompletados() {
+        return completados;
+    }
+
+    public static int trabajosFallidos() {
+        return errores;
+    }
+
+    // =====================================================
+    // MODELOS INTERNOS
+    // =====================================================
+
+    private record ChunkKey(
+            ResourceKey<Level> dimension,
+            long posicion
+    ) {}
+
+    private record ChunkTask(
+            ResourceKey<Level> dimension,
+            int x,
+            int z,
+            ChunkKey key
+    ) {}
+}
