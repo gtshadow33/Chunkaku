@@ -1,8 +1,8 @@
-package com.gtshadow.chunkkeeper.managers;
+package com.gtshadow.chunkaku.managers;
 
-import com.gtshadow.chunkkeeper.config.ChunkKeeperConfig;
-import com.gtshadow.chunkkeeper.models.Player;
-import com.gtshadow.chunkkeeper.storage.PlayerStorage;
+import com.gtshadow.chunkaku.config.ChunkakuConfig;
+import com.gtshadow.chunkaku.models.Player;
+import com.gtshadow.chunkaku.storage.PlayerStorage;
 import com.mojang.logging.LogUtils;
 
 import net.minecraft.core.registries.Registries;
@@ -49,7 +49,7 @@ public final class ChunkQueueManager {
 
     // Ticket que mantiene el chunk cargando sin bloquear el hilo principal
     private static final TicketType<ChunkPos> TICKET =
-            TicketType.create("chunkkeeper", Comparator.comparingLong(ChunkPos::toLong));
+            TicketType.create("chunkaku", Comparator.comparingLong(ChunkPos::toLong));
 
     private static final int MAX_EN_VUELO = 16;
     private static final int TIMEOUT_TICKS = 20 * 60;
@@ -86,7 +86,7 @@ public final class ChunkQueueManager {
 
         consultarDisco(server);
 
-        if (server.getTickCount() % ChunkKeeperConfig.INTERVALO_TICKS.get() == 0) {
+        if (server.getTickCount() % ChunkakuConfig.INTERVALO_TICKS.get() == 0) {
             procesarCola(server);
         }
     }
@@ -131,7 +131,7 @@ public final class ChunkQueueManager {
 
     private static void encolar(ServerLevel level, ChunkPos centro) {
 
-        int radio = ChunkKeeperConfig.RADIO_CHUNKS.get();
+        int radio = ChunkakuConfig.RADIO_CHUNKS.get();
 
         List<ChunkTask> candidatos = new ArrayList<>();
 
@@ -206,7 +206,7 @@ public final class ChunkQueueManager {
                             REGISTRADOS.remove(tarea.key());
 
                             LOGGER.error(
-                                    "[ChunkKeeper][ERROR] Could not read chunk {}, {}",
+                                    "[Chunkaku][ERROR] Could not read chunk {}, {}",
                                     tarea.x(),
                                     tarea.z(),
                                     error
@@ -235,7 +235,7 @@ public final class ChunkQueueManager {
 
     private static void procesarCola(MinecraftServer server) {
 
-        int limite = ChunkKeeperConfig.CHUNKS_POR_TICK.get();
+        int limite = ChunkakuConfig.CHUNKS_POR_TICK.get();
         int solicitados = 0;
 
         while (solicitados < limite
@@ -292,7 +292,7 @@ public final class ChunkQueueManager {
                 REGISTRADOS.remove(tarea.key());
 
                 LOGGER.warn(
-                        "[ChunkKeeper][WARN] Timeout on chunk {}, {}",
+                        "[Chunkaku][WARN] Timeout on chunk {}, {}",
                         tarea.x(),
                         tarea.z()
                 );

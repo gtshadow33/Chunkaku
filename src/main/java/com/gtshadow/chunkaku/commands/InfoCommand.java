@@ -1,4 +1,4 @@
-package com.gtshadow.chunkkeeper.commands;
+package com.gtshadow.chunkaku.commands;
 
 import com.mojang.brigadier.Command;
 
@@ -13,14 +13,14 @@ public class InfoCommand {
     public void onRegisterCommands(RegisterCommandsEvent event) {
 
         event.getDispatcher().register(
-            Commands.literal("chunkkeeper")
+            Commands.literal("chunkaku")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("info")
                     .executes(context -> {
 
                         context.getSource().sendSuccess(
                             () -> Component.literal(
-                                "§6§lChunkKeeper §7- §f0.1.0\n" +
+                                "§6§lChunkaku §7- §f0.1.0\n" +
                                 "§7Progressive chunk generation around players' last known positions.\n" +
                                 "§7Author: §fGTShadow33"
                             ),

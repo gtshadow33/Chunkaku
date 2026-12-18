@@ -1,9 +1,9 @@
-package com.gtshadow.chunkkeeper.events;
+package com.gtshadow.chunkaku.events;
 
-import com.gtshadow.chunkkeeper.managers.ChunkManager;
-import com.gtshadow.chunkkeeper.managers.ChunkQueueManager;
-import com.gtshadow.chunkkeeper.models.Player;
-import com.gtshadow.chunkkeeper.storage.PlayerStorage;
+import com.gtshadow.chunkaku.managers.ChunkManager;
+import com.gtshadow.chunkaku.managers.ChunkQueueManager;
+import com.gtshadow.chunkaku.models.Player;
+import com.gtshadow.chunkaku.storage.PlayerStorage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;

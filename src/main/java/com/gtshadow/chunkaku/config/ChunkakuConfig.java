@@ -1,8 +1,8 @@
-package com.gtshadow.chunkkeeper.config;
+package com.gtshadow.chunkaku.config;
 
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-public class ChunkKeeperConfig {
+public class ChunkakuConfig {
 
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 

@@ -1,4 +1,4 @@
-package com.gtshadow.chunkkeeper.storage;
+package com.gtshadow.chunkaku.storage;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -7,7 +7,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import com.gtshadow.chunkkeeper.models.Player;
+import com.gtshadow.chunkaku.models.Player;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.MinecraftServer;
@@ -33,7 +33,7 @@ public final class PlayerStorage {
     private static Path obtenerArchivo(MinecraftServer server) {
 
         return server.getServerDirectory()
-                .resolve("chunkkeeper")
+                .resolve("chunkaku")
                 .resolve("players.json");
     }
 
@@ -56,7 +56,7 @@ public final class PlayerStorage {
 
                     if (!contenido.isJsonArray()) {
                         LOGGER.error(
-                                "[ChunkKeeper] JSON is not an array. Data will not be saved."
+                                "[Chunkaku] JSON is not an array. Data will not be saved."
                         );
                         return;
                     }
@@ -102,13 +102,13 @@ public final class PlayerStorage {
             );
 
             LOGGER.info(
-                    "[ChunkKeeper] Player {} {} in players.json",
+                    "[Chunkaku] Player {} {} in players.json",
                     uuid,
                     encontrado ? "updated" : "added"
             );
 
         } catch (IOException | RuntimeException e) {
-            LOGGER.error("[ChunkKeeper] Error saving players", e);
+            LOGGER.error("[Chunkaku] Error saving players", e);
         }
     }
 
@@ -134,7 +134,7 @@ public final class PlayerStorage {
 
             if (!contenido.isJsonArray()) {
                 LOGGER.error(
-                        "[ChunkKeeper] JSON is not an array."
+                        "[Chunkaku] JSON is not an array."
                 );
                 return jugadores;
             }
@@ -155,14 +155,14 @@ public final class PlayerStorage {
 
                 } catch (RuntimeException e) {
                     LOGGER.warn(
-                            "[ChunkKeeper] Could not load a player from JSON",
+                            "[Chunkaku] Could not load a player from JSON",
                             e
                     );
                 }
             }
 
         } catch (IOException | RuntimeException e) {
-            LOGGER.error("[ChunkKeeper] Error loading players", e);
+            LOGGER.error("[Chunkaku] Error loading players", e);
         }
 
         return jugadores;

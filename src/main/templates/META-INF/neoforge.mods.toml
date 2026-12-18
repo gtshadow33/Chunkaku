@@ -9,10 +9,10 @@ version="${mod_version}"
 displayName="${mod_name}"
 authors="gtshadow33"
 
-displayURL="https://github.com/gtshadow33/ChunkKeeper"
+displayURL="https://github.com/gtshadow33/Chunkaku"
 
 description='''
-ChunkKeeper automatically generates missing chunks
+Chunkaku automatically generates missing chunks
 around the last known positions of players.
 
 Existing chunks are preserved and never regenerated.

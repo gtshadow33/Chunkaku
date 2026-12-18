@@ -1,4 +1,4 @@
-package com.gtshadow.chunkkeeper.models;
+package com.gtshadow.chunkaku.models;
 
 import java.util.UUID;
 

@@ -1,14 +1,14 @@
 
-package com.gtshadow.chunkkeeper.events;
+package com.gtshadow.chunkaku.events;
 
-import com.gtshadow.chunkkeeper.managers.ChunkManager;
-import com.gtshadow.chunkkeeper.managers.ChunkQueueManager;
+import com.gtshadow.chunkaku.managers.ChunkManager;
+import com.gtshadow.chunkaku.managers.ChunkQueueManager;
 
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-public class ChunkKeeperEvents {
+public class ChunkakuEvents {
 
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {

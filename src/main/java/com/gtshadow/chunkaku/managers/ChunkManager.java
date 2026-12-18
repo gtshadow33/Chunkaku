@@ -1,6 +1,6 @@
-package com.gtshadow.chunkkeeper.managers;
+package com.gtshadow.chunkaku.managers;
 
-import com.gtshadow.chunkkeeper.config.ChunkKeeperConfig;
+import com.gtshadow.chunkaku.config.ChunkakuConfig;
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.MinecraftServer;
 import org.slf4j.Logger;
@@ -25,10 +25,10 @@ public final class ChunkManager {
 
         // Obtener configuración
         boolean soloConJugadores =
-                ChunkKeeperConfig.SOLO_CON_JUGADORES.get();
+                ChunkakuConfig.SOLO_CON_JUGADORES.get();
 
         int limiteJugadores =
-                ChunkKeeperConfig.LIMITE_JUGADORES.get();
+                ChunkakuConfig.LIMITE_JUGADORES.get();
 
         // Comprobar si debe generar
         boolean debeGenerar = true;
@@ -50,12 +50,12 @@ public final class ChunkManager {
 
         if (generando) {
             LOGGER.info(
-                    "[ChunkKeeper] Generation enabled. Players: {}",
+                    "[Chunkaku] Generation enabled. Players: {}",
                     jugadores
             );
         } else {
             LOGGER.info(
-                    "[ChunkKeeper] Generation stopped. Players: {}",
+                    "[Chunkaku] Generation stopped. Players: {}",
                     jugadores
             );
         }

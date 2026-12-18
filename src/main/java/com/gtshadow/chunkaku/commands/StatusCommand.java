@@ -1,7 +1,7 @@
-package com.gtshadow.chunkkeeper.commands;
+package com.gtshadow.chunkaku.commands;
 
-import com.gtshadow.chunkkeeper.managers.ChunkManager;
-import com.gtshadow.chunkkeeper.managers.ChunkQueueManager;
+import com.gtshadow.chunkaku.managers.ChunkManager;
+import com.gtshadow.chunkaku.managers.ChunkQueueManager;
 import com.mojang.brigadier.Command;
 
 import net.minecraft.commands.Commands;
@@ -15,7 +15,7 @@ public class StatusCommand {
     public void onRegisterCommands(RegisterCommandsEvent event) {
 
         event.getDispatcher().register(
-            Commands.literal("chunkkeeper")
+            Commands.literal("chunkaku")
                 .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("status")
                     .executes(context -> {
@@ -40,7 +40,7 @@ public class StatusCommand {
 
                         context.getSource().sendSuccess(
                             () -> Component.literal(
-                                "§6§lChunkKeeper - Status\n\n" +
+                                "§6§lChunkaku - Status\n\n" +
                                 "§7Generation: " +
                                 (generando ? "§aActive" : "§cStopped") + "\n" +
                                 "§7Players online: §f" + jugadores + "\n\n" +
