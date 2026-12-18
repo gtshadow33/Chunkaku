@@ -83,8 +83,13 @@ To test in a development server: `./gradlew runServer`.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+ChunkKeeper is released under the [MIT License](LICENSE).
 
-## Author
+The original NeoForge MDK template components retain their original MIT license and attribution. See [TEMPLATE_LICENSE.txt](TEMPLATE_LICENSE.txt).
 
-[GTShadow33](https://github.com/gtshadow33)
+## Credits
+
+- **NeoForged project:** Original NeoForge MDK template used as the starting point for the project.
+- **NeoForge:** Minecraft modding platform used by ChunkKeeper.
+
+ChunkKeeper is an independent project and is not affiliated with or endorsed by NeoForged.
