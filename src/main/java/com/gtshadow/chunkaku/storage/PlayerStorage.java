@@ -13,6 +13,7 @@ import com.gtshadow.chunkaku.utils.Obfuscator;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.MinecraftServer;
+import net.neoforged.fml.loading.FMLPaths;
 
 import org.slf4j.Logger;
 
@@ -38,7 +39,8 @@ public final class PlayerStorage {
      */
     private static Path obtenerArchivo(MinecraftServer server) {
 
-        return server.getServerDirectory()
+        // config/chunkaku/players.json
+        return FMLPaths.CONFIGDIR.get()
                 .resolve("chunkaku")
                 .resolve("players.json");
     }

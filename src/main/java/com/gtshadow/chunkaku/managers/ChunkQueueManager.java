@@ -150,7 +150,7 @@ public final class ChunkQueueManager {
         int intervalo =
                 ChunkakuConfig.INTERVALO_ACTUALIZACION_TICKS.get();
 
-        if (server.getTickCount() % intervalo == 0) {
+        if (ultimoRadio == -1 || server.getTickCount() % intervalo == 0) {
             actualizarCola(server);
         }
 
@@ -483,8 +483,7 @@ public final class ChunkQueueManager {
         // No iniciar nuevas consultas si hemos alcanzado
         // el límite global de trabajos simultáneos.
         while (!TURNOS_CONSULTA.isEmpty()
-                && enConsulta + trabajosListos()
-                + EN_PROCESO.size()
+                && trabajosEnVuelo()
                 < ChunkakuConfig.MAX_EN_VUELO.get()) {
 
             // Obtener el siguiente jugador por orden de turno.
@@ -619,9 +618,7 @@ public final class ChunkQueueManager {
 
         // Continuar mientras haya capacidad y jugadores con trabajo.
         while (solicitados < limite
-                && !TURNOS_GENERACION.isEmpty()
-                && EN_PROCESO.size()
-                < ChunkakuConfig.MAX_EN_VUELO.get()) {
+                && !TURNOS_GENERACION.isEmpty()){
 
             // Obtener al siguiente jugador.
             UUID uuid = TURNOS_GENERACION.poll();

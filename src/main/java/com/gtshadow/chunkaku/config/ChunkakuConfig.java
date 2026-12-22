@@ -13,7 +13,7 @@ public class ChunkakuConfig {
 
     public static final ModConfigSpec SPEC;
 
-    // Generación
+    // Generación / Generation
     public static final ModConfigSpec.IntValue RADIO_CHUNKS;
     public static final ModConfigSpec.IntValue CHUNKS_POR_TICK;
     public static final ModConfigSpec.IntValue MAX_EN_VUELO;
@@ -22,72 +22,106 @@ public class ChunkakuConfig {
     public static final ModConfigSpec.DoubleValue MAX_MSPT;
     public static final ModConfigSpec.IntValue TIMEOUT_TICKS;
 
-    // Jugadores
+    // Jugadores / Players
     public static final ModConfigSpec.BooleanValue SOLO_CON_JUGADORES;
     public static final ModConfigSpec.IntValue LIMITE_JUGADORES;
     public static final ModConfigSpec.IntValue TIEMPO_DESCONEXION;
 
-    // Seguridad
+    // Seguridad / Security
     public static final ModConfigSpec.ConfigValue<String> ENCRYPTION_KEY;
 
     static {
 
-        BUILDER.push("generacion");
+        BUILDER.push("generation");
 
         RADIO_CHUNKS = BUILDER
-                .comment("Radio de chunks alrededor de cada jugador")
+                .comment(
+                        "Radio de chunks alrededor de cada jugador.",
+                        "Chunk radius around each player."
+                )
                 .defineInRange("radioChunks", 16, 1, 512);
 
         CHUNKS_POR_TICK = BUILDER
-                .comment("Cantidad máxima de chunks solicitados en cada intervalo")
+                .comment(
+                        "Cantidad máxima de chunks solicitados en cada intervalo.",
+                        "Maximum number of chunks requested per interval."
+                )
                 .defineInRange("chunksPorTick", 1, 1, 100);
 
         MAX_EN_VUELO = BUILDER
-                .comment("Máximo de trabajos simultáneos entre consultas, chunks listos y generaciones en proceso")
+                .comment(
+                        "Máximo de trabajos simultáneos entre consultas, chunks listos y generaciones en proceso.",
+                        "Maximum number of concurrent tasks across disk checks, ready chunks and ongoing generation."
+                )
                 .defineInRange("maxEnVuelo", 16, 1, 256);
 
         INTERVALO_TICKS = BUILDER
-                .comment("Cada cuántos ticks se solicitan chunks")
+                .comment(
+                        "Cada cuántos ticks se solicitan chunks.",
+                        "Number of ticks between chunk generation requests."
+                )
                 .defineInRange("intervaloTicks", 20, 1, 1200);
 
         INTERVALO_ACTUALIZACION_TICKS = BUILDER
-                .comment("Cada cuántos ticks se actualizan las posiciones de los jugadores")
+                .comment(
+                        "Cada cuántos ticks se actualizan las posiciones de los jugadores.",
+                        "Number of ticks between player position updates."
+                )
                 .defineInRange("intervaloActualizacionTicks", 1200, 20, 72000);
 
         MAX_MSPT = BUILDER
-                .comment("MSPT máximo permitido para generar chunks. Si se supera, la generación se pausa")
+                .comment(
+                        "MSPT máximo permitido para generar chunks. Si se supera, la generación se pausa.",
+                        "Maximum allowed server MSPT for chunk generation. Generation pauses when this limit is exceeded."
+                )
                 .defineInRange("maxMspt", 45.0, 1.0, 100.0);
 
         TIMEOUT_TICKS = BUILDER
-                .comment("Tiempo máximo de espera de una generación en ticks")
+                .comment(
+                        "Tiempo máximo de espera de una generación en ticks.",
+                        "Maximum time to wait for a chunk generation to complete, in ticks."
+                )
                 .defineInRange("timeoutTicks", 1200, 20, 72000);
 
         BUILDER.pop();
 
-        BUILDER.push("jugadores");
+        BUILDER.push("players");
 
         SOLO_CON_JUGADORES = BUILDER
-                .comment("Solo generar chunks cuando haya jugadores conectados")
+                .comment(
+                        "Solo generar chunks cuando haya jugadores conectados.",
+                        "Only generate chunks when players are online."
+                )
                 .define("soloConJugadores", false);
 
         LIMITE_JUGADORES = BUILDER
-                .comment("Cantidad máxima de jugadores para permitir la generación. 0 significa sin límite")
+                .comment(
+                        "Cantidad máxima de jugadores para permitir la generación. 0 significa sin límite.",
+                        "Maximum number of players allowed for chunk generation. 0 means no limit."
+                )
                 .defineInRange("limiteJugadores", 10, 0, 100);
 
         TIEMPO_DESCONEXION = BUILDER
-                .comment("Tiempo máximo de un jugador desconectado en segundos")
+                .comment(
+                        "Tiempo máximo que un jugador puede permanecer desconectado, en segundos.",
+                        "Maximum time a player can remain offline, in seconds."
+                )
                 .defineInRange("limiteTiempoSegundos", 86400, 900, 31536000);
 
         BUILDER.pop();
 
-        BUILDER.push("seguridad");
+        BUILDER.push("security");
 
         ENCRYPTION_KEY = BUILDER
                 .comment(
-                        "Clave aleatoria generada automáticamente por Chunkaku.",
+                        "Clave de cifrado aleatoria generada automáticamente por Chunkaku.",
+                        "Random encryption key automatically generated by Chunkaku.",
                         "IMPORTANTE: NO MODIFICAR ESTA VARIABLE BAJO NINGUNA CIRCUNSTANCIA.",
+                        "IMPORTANT: DO NOT MODIFY THIS VALUE UNDER ANY CIRCUMSTANCES.",
                         "Cambiar esta clave impedirá recuperar los datos almacenados en players.json.",
-                        "La clave debe permanecer siempre igual durante toda la vida de los datos."
+                        "Changing this key will prevent the recovery of data stored in players.json.",
+                        "La clave debe permanecer siempre igual mientras existan los datos almacenados.",
+                        "This key must remain unchanged for as long as the stored data exists."
                 )
                 .define("encryptionKey", generateKey());
 
@@ -97,7 +131,8 @@ public class ChunkakuConfig {
     }
 
     /**
-     * Genera una clave aleatoria de 256 bits.
+     * Genera una clave de cifrado aleatoria de 256 bits.
+     * Generates a random 256-bit encryption key.
      */
     private static String generateKey() {
 
