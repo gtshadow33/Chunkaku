@@ -1,9 +1,11 @@
 package com.gtshadow.chunkaku.commands;
 
+import com.gtshadow.chunkaku.Chunkaku;
 import com.mojang.brigadier.Command;
 
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -20,7 +22,10 @@ public class InfoCommand {
 
                         context.getSource().sendSuccess(
                             () -> Component.literal(
-                                "§6§lChunkaku §7- §f0.1.0\n" +
+                                "§6§lChunkaku §7- §f" +
+                                ModList.get()
+                                        .getModFileById(Chunkaku.MOD_ID)
+                                        .versionString() + "\n" +
                                 "§7Progressive chunk generation around players' last known positions.\n" +
                                 "§7Author: §fGTShadow33"
                             ),

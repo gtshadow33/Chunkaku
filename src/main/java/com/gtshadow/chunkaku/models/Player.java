@@ -1,6 +1,7 @@
 package com.gtshadow.chunkaku.models;
 
 import java.util.UUID;
+import com.gtshadow.chunkaku.config.ChunkakuConfig;
 
 public record Player(
         UUID uuid,
@@ -12,13 +13,12 @@ public record Player(
         long timestamp
 ) {
 
-    private static final long TIEMPO_MAXIMO =
-            24 * 60 * 60 * 1000L;
-
     public boolean estaVigente() {
         long ahora = System.currentTimeMillis();
+        long tiempoMaximo =
+                ChunkakuConfig.TIEMPO_DESCONEXION.get() * 1000L;
 
         return ahora >= timestamp
-                && ahora - timestamp < TIEMPO_MAXIMO;
+                && ahora - timestamp < tiempoMaximo;
     }
 }
