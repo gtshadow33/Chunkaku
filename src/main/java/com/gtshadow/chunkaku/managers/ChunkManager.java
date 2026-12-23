@@ -11,6 +11,8 @@ public final class ChunkManager {
 
     private static boolean generando = false;
 
+    private static boolean pause ;
+
     private ChunkManager() {}
 
     public static void comprobar(MinecraftServer server) {
@@ -34,6 +36,9 @@ public final class ChunkManager {
         boolean debeGenerar = true;
 
         if (soloConJugadores && jugadores == 0) {
+            debeGenerar = false;
+        }
+        if (pause == true){
             debeGenerar = false;
         }
 
@@ -64,4 +69,12 @@ public final class ChunkManager {
     public static boolean estaGenerando() {
         return generando;
     }
+
+    public static void pause(){
+        pause = true;
+    }
+    public static void start(){
+        pause = false;
+    }
+
 }
