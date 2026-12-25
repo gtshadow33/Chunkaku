@@ -9,6 +9,11 @@ import com.gtshadow.chunkaku.events.ChunkakuEvents;
 import com.gtshadow.chunkaku.commands.InfoCommand;
 import com.gtshadow.chunkaku.commands.StatusCommand;
 import com.gtshadow.chunkaku.commands.QueueCommand;
+import com.gtshadow.chunkaku.commands.PauseCommand;
+import com.gtshadow.chunkaku.commands.StartCommand;
+
+import com.gtshadow.chunkaku.managers.ChunkManager;
+import com.gtshadow.chunkaku.managers.ChunkQueueManager;
 
 import com.gtshadow.chunkaku.storage.PlayerStorage;
 
@@ -85,14 +90,19 @@ public class Chunkaku {
      */
     private void registrarEventos() {
 
+        ChunkManager chunkManager = new ChunkManager();
+        ChunkQueueManager queueManager = new ChunkQueueManager(chunkManager);
+
         // Eventos del mod
-        NeoForge.EVENT_BUS.register(new PlayerEvents());
-        NeoForge.EVENT_BUS.register(new ChunkakuEvents());
+        NeoForge.EVENT_BUS.register(new PlayerEvents(chunkManager, queueManager));
+        NeoForge.EVENT_BUS.register(new ChunkakuEvents(chunkManager, queueManager));
 
         // Comandos
         NeoForge.EVENT_BUS.register(new InfoCommand());
-        NeoForge.EVENT_BUS.register(new StatusCommand());
-        NeoForge.EVENT_BUS.register(new QueueCommand());
+        NeoForge.EVENT_BUS.register(new StatusCommand(chunkManager, queueManager));
+        NeoForge.EVENT_BUS.register(new QueueCommand(queueManager));
+        NeoForge.EVENT_BUS.register(new PauseCommand(chunkManager));
+        NeoForge.EVENT_BUS.register(new StartCommand(chunkManager));
 
     }
 

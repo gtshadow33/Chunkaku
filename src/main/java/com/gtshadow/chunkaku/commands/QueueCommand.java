@@ -11,6 +11,12 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public class QueueCommand {
 
+    private final ChunkQueueManager queueManager;
+
+    public QueueCommand(ChunkQueueManager queueManager) {
+        this.queueManager = queueManager;
+    }
+
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
 
@@ -21,28 +27,28 @@ public class QueueCommand {
                     .executes(context -> {
 
                         int pendientes =
-                                ChunkQueueManager.trabajosPendientes();
+                                queueManager.trabajosPendientes();
 
                         int procesando =
-                                ChunkQueueManager.trabajosEnProceso();
+                                queueManager.trabajosEnProceso();
 
                         int registrados =
-                                ChunkQueueManager.trabajosRegistrados();
+                                queueManager.trabajosRegistrados();
 
                         int total =
-                                ChunkQueueManager.trabajosTotales();
+                                queueManager.trabajosTotales();
 
                         int completados =
-                                ChunkQueueManager.trabajosCompletados();
+                                queueManager.trabajosCompletados();
 
                         int cargados =
-                                ChunkQueueManager.trabajosOmitidosCargados();
+                                queueManager.trabajosOmitidosCargados();
 
                         int disco =
-                                ChunkQueueManager.trabajosOmitidosDisco();
+                                queueManager.trabajosOmitidosDisco();
 
                         int errores =
-                                ChunkQueueManager.trabajosFallidos();
+                                queueManager.trabajosFallidos();
 
                         int omitidos = cargados + disco;
 

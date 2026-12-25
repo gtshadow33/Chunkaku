@@ -10,15 +10,23 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 public class ChunkakuEvents {
 
+    private final ChunkManager chunkManager;
+    private final ChunkQueueManager queueManager;
+
+    public ChunkakuEvents(ChunkManager chunkManager, ChunkQueueManager queueManager) {
+        this.chunkManager = chunkManager;
+        this.queueManager = queueManager;
+    }
+
     @SubscribeEvent
     public void onServerTick(ServerTickEvent.Post event) {
 
         MinecraftServer server = event.getServer();
 
         // Comprobar si se permite generar
-        ChunkManager.comprobar(server);
+        chunkManager.comprobar(server);
 
         // Procesar la cola de chunks
-        ChunkQueueManager.tick(server);
+        queueManager.tick(server);
     }
 }

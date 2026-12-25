@@ -14,6 +14,14 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 public class StatusCommand {
 
+    private final ChunkManager chunkManager;
+    private final ChunkQueueManager queueManager;
+
+    public StatusCommand(ChunkManager chunkManager, ChunkQueueManager queueManager) {
+        this.chunkManager = chunkManager;
+        this.queueManager = queueManager;
+    }
+
     @SubscribeEvent
     public void onRegisterCommands(RegisterCommandsEvent event) {
 
@@ -28,24 +36,24 @@ public class StatusCommand {
                         int jugadores = server.getPlayerList()
                                 .getPlayers().size();
 
-                        boolean generando = ChunkManager.estaGenerando();
+                        boolean generando = chunkManager.estaGenerando();
 
-                        int total = ChunkQueueManager.trabajosTotales();
-                        int pendientes = ChunkQueueManager.trabajosPendientes();
-                        int enProceso = ChunkQueueManager.trabajosEnProceso();
-                        int registrados = ChunkQueueManager.trabajosRegistrados();
+                        int total = queueManager.trabajosTotales();
+                        int pendientes = queueManager.trabajosPendientes();
+                        int enProceso = queueManager.trabajosEnProceso();
+                        int registrados = queueManager.trabajosRegistrados();
 
-                        int completados = ChunkQueueManager.trabajosCompletados();
+                        int completados = queueManager.trabajosCompletados();
 
                         int omitidosCargados =
-                                ChunkQueueManager.trabajosOmitidosCargados();
+                                queueManager.trabajosOmitidosCargados();
 
                         int omitidosDisco =
-                                ChunkQueueManager.trabajosOmitidosDisco();
+                                queueManager.trabajosOmitidosDisco();
 
                         int omitidos = omitidosCargados + omitidosDisco;
 
-                        int errores = ChunkQueueManager.trabajosFallidos();
+                        int errores = queueManager.trabajosFallidos();
 
                         int resueltos = completados + omitidos + errores;
 

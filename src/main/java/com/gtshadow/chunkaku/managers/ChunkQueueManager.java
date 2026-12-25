@@ -41,29 +41,29 @@ public final class ChunkQueueManager {
     // =====================================================
 
     // UUID -> chunks pendientes de consultar en disco.
-    private static final Map<UUID, Queue<ChunkTask>> COLAS =
+    private final Map<UUID, Queue<ChunkTask>> COLAS =
             new HashMap<>();
 
     // UUID -> chunks que ya se han consultado y están listos
     // para solicitar su generación.
-    private static final Map<UUID, Queue<ChunkTask>> LISTOS =
+    private final Map<UUID, Queue<ChunkTask>> LISTOS =
             new HashMap<>();
 
     // Jugadores que tienen un turno pendiente para consultar disco.
-    private static final Queue<UUID> TURNOS_CONSULTA =
+    private final Queue<UUID> TURNOS_CONSULTA =
             new ArrayDeque<>();
 
     // Jugadores que tienen un turno pendiente para generar chunks.
-    private static final Queue<UUID> TURNOS_GENERACION =
+    private final Queue<UUID> TURNOS_GENERACION =
             new ArrayDeque<>();
 
 
     // Impiden que un jugador aparezca varias veces
     // en la misma cola de turnos.
-    private static final Set<UUID> EN_TURNO_CONSULTA =
+    private final Set<UUID> EN_TURNO_CONSULTA =
             new HashSet<>();
 
-    private static final Set<UUID> EN_TURNO_GENERACION =
+    private final Set<UUID> EN_TURNO_GENERACION =
             new HashSet<>();
 
 
@@ -72,26 +72,26 @@ public final class ChunkQueueManager {
     // =====================================================
 
     // Chunks registrados para evitar duplicados entre jugadores.
-    private static final Set<ChunkKey> REGISTRADOS =
+    private final Set<ChunkKey> REGISTRADOS =
             new HashSet<>();
 
     // Chunks cuya generación ya se ha solicitado.
     // Guarda también el tick en el que se solicitó.
-    private static final Map<ChunkTask, Integer> EN_PROCESO =
+    private final Map<ChunkTask, Integer> EN_PROCESO =
             new HashMap<>();
 
     // Última posición procesada de cada jugador.
-    private static final Map<UUID, PlayerCenter> ULTIMAS_POSICIONES =
+    private final Map<UUID, PlayerCenter> ULTIMAS_POSICIONES =
             new HashMap<>();
 
     // Número de consultas de disco que siguen ejecutándose.
-    private static int enConsulta = 0;
+    private int enConsulta = 0;
 
     // Identificador de sesión para invalidar consultas antiguas.
-    private static int sesion = 0;
+    private int sesion = 0;
 
     // Último radio global utilizado para actualizar las posiciones.
-    private static int ultimoRadio = -1;
+    private int ultimoRadio = -1;
 
 
     // =====================================================
@@ -111,21 +111,25 @@ public final class ChunkQueueManager {
     // 4. ESTADÍSTICAS
     // =====================================================
 
-    private static int totalEncolados = 0;
-    private static int completados = 0;
-    private static int omitidosCargados = 0;
-    private static int omitidosDisco = 0;
-    private static int errores = 0;
+    private int totalEncolados = 0;
+    private int completados = 0;
+    private int omitidosCargados = 0;
+    private int omitidosDisco = 0;
+    private int errores = 0;
 
 
-    private ChunkQueueManager() {}
+    private final ChunkManager chunkManager;
+
+    public ChunkQueueManager(ChunkManager chunkManager) {
+        this.chunkManager = chunkManager;
+    }
 
 
     // =====================================================
     // 5. TICK PRINCIPAL
     // =====================================================
 
-    public static void tick(MinecraftServer server) {
+    public void tick(MinecraftServer server) {
 
         if (server == null) {
             return;
@@ -136,7 +140,7 @@ public final class ChunkQueueManager {
         revisarEnProceso(server);
 
         // Si Chunkaku está detenido, no se añaden nuevos trabajos.
-        if (!ChunkManager.estaGenerando()) {
+        if (!chunkManager.estaGenerando()) {
             return;
         }
 
@@ -170,7 +174,7 @@ public final class ChunkQueueManager {
     // 6. CONTROL DE RENDIMIENTO
     // =====================================================
 
-    private static boolean hayLag(MinecraftServer server) {
+    private boolean hayLag(MinecraftServer server) {
 
         // Minecraft devuelve nanosegundos.
         // Convertimos a milisegundos para compararlos con MAX_MSPT.
@@ -185,7 +189,7 @@ public final class ChunkQueueManager {
     // 7. ACTUALIZAR POSICIONES DE LOS JUGADORES
     // =====================================================
 
-    private static void actualizarCola(MinecraftServer server) {
+    private void actualizarCola(MinecraftServer server) {
 
         int radio = ChunkakuConfig.RADIO_CHUNKS.get();
 
@@ -320,7 +324,7 @@ public final class ChunkQueueManager {
 
     // Descarta tareas pendientes fuera del radio de todos los
     // jugadores. No borra nada del mundo.
-    private static void purgarLejanos(
+    private void purgarLejanos(
             Collection<PlayerCenter> centros,
             int radio) {
 
@@ -350,7 +354,7 @@ public final class ChunkQueueManager {
     // 8. GENERAR CANDIDATOS DE CHUNKS
     // =====================================================
 
-    private static void encolar(
+    private void encolar(
             UUID uuid,
             ServerLevel level,
             ChunkPos centro) {
@@ -445,7 +449,7 @@ public final class ChunkQueueManager {
     // 9. REGISTRO DE TURNOS DE LOS JUGADORES
     // =====================================================
 
-    private static void registrarTurnoConsulta(UUID uuid) {
+    private void registrarTurnoConsulta(UUID uuid) {
 
         Queue<ChunkTask> cola = COLAS.get(uuid);
 
@@ -461,7 +465,7 @@ public final class ChunkQueueManager {
     }
 
 
-    private static void registrarTurnoGeneracion(UUID uuid) {
+    private void registrarTurnoGeneracion(UUID uuid) {
 
         Queue<ChunkTask> cola = LISTOS.get(uuid);
 
@@ -478,7 +482,7 @@ public final class ChunkQueueManager {
     // 10. CONSULTAR SI LOS CHUNKS EXISTEN EN DISCO
     // =====================================================
 
-    private static void consultarDisco(MinecraftServer server) {
+    private void consultarDisco(MinecraftServer server) {
 
         // No iniciar nuevas consultas si hemos alcanzado
         // el límite global de trabajos simultáneos.
@@ -608,7 +612,7 @@ public final class ChunkQueueManager {
     // 11. SOLICITAR GENERACIÓN ROUND-ROBIN
     // =====================================================
 
-    private static void procesarColas(MinecraftServer server) {
+    private void procesarColas(MinecraftServer server) {
 
         // Máximo de solicitudes nuevas por ejecución.
         int limite = ChunkakuConfig.CHUNKS_POR_TICK.get();
@@ -699,7 +703,7 @@ public final class ChunkQueueManager {
     // 12. CONTAR LOS CHUNKS LISTOS PARA GENERAR
     // =====================================================
 
-    private static int trabajosListos() {
+    private int trabajosListos() {
 
         int total = 0;
 
@@ -716,7 +720,7 @@ public final class ChunkQueueManager {
     // 13. COMPROBAR LAS GENERACIONES EN PROCESO
     // =====================================================
 
-    private static void revisarEnProceso(MinecraftServer server) {
+    private void revisarEnProceso(MinecraftServer server) {
 
         // Recorrer las generaciones que ya tienen ticket.
         var iterador = EN_PROCESO.entrySet().iterator();
@@ -816,7 +820,7 @@ public final class ChunkQueueManager {
     // 14. LIMPIAR EL ESTADO DEL MANAGER
     // =====================================================
 
-    public static void limpiar() {
+    public void limpiar() {
 
         // Vaciar las colas de trabajo.
         COLAS.clear();
@@ -862,7 +866,7 @@ public final class ChunkQueueManager {
 
     // Total de tareas pendientes de terminar:
     // consultas de disco + colas pendientes + chunks listos.
-    public static int trabajosPendientes() {
+    public int trabajosPendientes() {
 
         int total = enConsulta;
 
@@ -876,59 +880,59 @@ public final class ChunkQueueManager {
     }
 
     // Chunks que ocupan hueco de maxEnVuelo.
-    public static int trabajosEnVuelo() {
+    public int trabajosEnVuelo() {
         return enConsulta + trabajosListos() + EN_PROCESO.size();
     }
 
-    public static int porConsultar() {
+    public int porConsultar() {
         return COLAS.values().stream().mapToInt(Queue::size).sum();
     }
 
-    public static int consultando() {
+    public int consultando() {
         return enConsulta;
     }
 
-    public static int listosParaGenerar() {
+    public int listosParaGenerar() {
         return trabajosListos();
     }
 
     // Número de chunks cuya generación está solicitada.
-    public static int trabajosEnProceso() {
+    public int trabajosEnProceso() {
         return EN_PROCESO.size();
     }
 
     // Número de chunks que siguen registrados.
-    public static int trabajosRegistrados() {
+    public int trabajosRegistrados() {
         return REGISTRADOS.size();
     }
 
     // Total de chunks que han entrado en las colas.
-    public static int trabajosTotales() {
+    public int trabajosTotales() {
         return totalEncolados;
     }
 
     // Generaciones que han terminado según el control actual.
-    public static int trabajosCompletados() {
+    public int trabajosCompletados() {
         return completados;
     }
 
     // Total de chunks omitidos.
-    public static int trabajosOmitidos() {
+    public int trabajosOmitidos() {
         return omitidosCargados + omitidosDisco;
     }
 
     // Chunks omitidos porque ya estaban cargados.
-    public static int trabajosOmitidosCargados() {
+    public int trabajosOmitidosCargados() {
         return omitidosCargados;
     }
 
     // Chunks omitidos porque ya existían completos en disco.
-    public static int trabajosOmitidosDisco() {
+    public int trabajosOmitidosDisco() {
         return omitidosDisco;
     }
 
     // Número de errores y timeouts.
-    public static int trabajosFallidos() {
+    public int trabajosFallidos() {
         return errores;
     }
 

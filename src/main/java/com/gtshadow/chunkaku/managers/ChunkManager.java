@@ -9,13 +9,11 @@ public final class ChunkManager {
 
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    private static boolean generando = false;
+    private boolean generando = false;
 
-    private static boolean pause ;
+    private boolean pause ;
 
-    private ChunkManager() {}
-
-    public static void comprobar(MinecraftServer server) {
+    public void comprobar(MinecraftServer server) {
 
         if (server == null) {
             return;
@@ -66,14 +64,14 @@ public final class ChunkManager {
         }
     }
 
-    public static boolean estaGenerando() {
+    public boolean estaGenerando() {
         return generando;
     }
 
-    public static void pause(){
+    public void pause(){
         pause = true;
     }
-    public static void start(){
+    public void start(){
         pause = false;
     }
 

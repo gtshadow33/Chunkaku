@@ -13,14 +13,22 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 public class PlayerEvents {
 
+    private final ChunkManager chunkManager;
+    private final ChunkQueueManager queueManager;
+
+    public PlayerEvents(ChunkManager chunkManager, ChunkQueueManager queueManager) {
+        this.chunkManager = chunkManager;
+        this.queueManager = queueManager;
+    }
+
     @SubscribeEvent
     public void alIniciarServidor(ServerStartedEvent event) {
-        ChunkManager.comprobar(event.getServer());
+        chunkManager.comprobar(event.getServer());
     }
 
     @SubscribeEvent
     public void alDetenerServidor(ServerStoppedEvent event) {
-        ChunkQueueManager.limpiar();
+        queueManager.limpiar();
     }
 
     @SubscribeEvent
@@ -28,7 +36,7 @@ public class PlayerEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        ChunkManager.comprobar(player.getServer());
+        chunkManager.comprobar(player.getServer());
     }
 
     @SubscribeEvent
@@ -50,6 +58,6 @@ public class PlayerEvents {
         );
 
         PlayerStorage.guardar(player.getServer(), jugador);
-        ChunkManager.comprobar(player.getServer());
+        chunkManager.comprobar(player.getServer());
     }
 }
